@@ -1,122 +1,191 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+
+import { useState } from "react";
+import {
+  generateSecret,
+  isValidGuess,
+  checkGuess,
+} from "./game";
+import "./App.css";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [secret, setSecret] = useState(generateSecret);
+  const [guess, setGuess] = useState("");
+  const [history, setHistory] = useState([]);
+  const [message, setMessage] = useState("Crack the secret code");
+  const [won, setWon] = useState(false);
+
+  function handleGuess(e) {
+    e.preventDefault();
+
+    if (!isValidGuess(guess)) {
+      setMessage("Enter 4 unique digits!");
+      return;
+    }
+
+    if (history.some((item) => item.guess === guess)) {
+      setMessage("You already tried this code!");
+      return;
+    }
+
+    const result = checkGuess(secret, guess);
+
+    const newEntry = {
+      guess,
+      bulls: result.bulls,
+      cows: result.cows,
+    };
+
+    setHistory((prev) => [newEntry, ...prev]);
+    setGuess("");
+
+    if (result.bulls === 4) {
+      setWon(true);
+      setMessage("You cracked the code!");
+    } else {
+      setMessage("Keep decoding. You're getting closer!");
+    }
+  }
+
+  function newGame() {
+    setSecret(generateSecret());
+    setGuess("");
+    setHistory([]);
+    setMessage("Crack the secret code");
+    setWon(false);
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="app">
+      <header className="navbar">
+        <div className="logo">
+          <span className="logo-icon">D</span>
+          DECODE <span>& WIN</span>
         </div>
-        <div>
-          <h1>Get started</h1>
+        <div className="status">
+          
+        </div>
+      </header>
+
+      <main className="game-container">
+        <section className="hero">
+          <div className="eyebrow">THE ULTIMATE LOGIC GAME</div>
+
+          <h1>
+            Crack the code.
+            <br />
+            <span>Beat the odds.</span>
+          </h1>
+
           <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
+            Four digits. One secret. Use logic to uncover
+            the hidden combination.
           </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+        </section>
 
-      <div className="ticks"></div>
+        <section className="game-card">
+          <div className="card-header">
+            <div>
+              <span className="label">SECRET CODE</span>
+              <h2>{won ? secret : "● ● ● ●"}</h2>
+            </div>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+            <div className="attempt-counter">
+              <span className="label">ATTEMPTS</span>
+              <h2>{history.length}</h2>
+            </div>
+          </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+          <div className="rules">
+            <div className="rule">
+              <span className="bull-icon">B</span>
+              <div>
+                <strong>Bull</strong>
+                <p>Right digit, right place</p>
+              </div>
+            </div>
+
+            <div className="rule">
+              <span className="cow-icon">C</span>
+              <div>
+                <strong>Cow</strong>
+                <p>Right digit, wrong place</p>
+              </div>
+            </div>
+          </div>
+
+          {!won && (
+            <form onSubmit={handleGuess} className="guess-form">
+              <label>ENTER YOUR GUESS</label>
+
+              <div className="input-row">
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  placeholder="0000"
+                  value={guess}
+                  onChange={(e) =>
+                    setGuess(e.target.value.replace(/\D/g, "").slice(0, 4))
+                  }
+                />
+
+                <button type="submit">DECODE →</button>
+              </div>
+            </form>
+          )}
+
+          <div className={`message ${won ? "success" : ""}`}>
+            {won ? "🏆 " : "✦ "}
+            {message}
+          </div>
+
+          <div className="history-header">
+            <h3>GUESS HISTORY</h3>
+            <span>{history.length} guesses</span>
+          </div>
+
+          {history.length === 0 ? (
+            <div className="empty-history">
+              <div className="empty-icon">⌗</div>
+              <p>No guesses yet</p>
+              <span>Your decoding journey starts here.</span>
+            </div>
+          ) : (
+            <div className="history-list">
+              {history.map((item, index) => (
+                <div className="history-row" key={item.guess}>
+                  <span className="guess-number">
+                    #{history.length - index}
+                  </span>
+
+                  <strong className="guess-code">
+                    {item.guess.split("").join(" ")}
+                  </strong>
+
+                  <div className="result">
+                    <span className="bull-result">
+                      {item.bulls} Bulls
+                    </span>
+                    <span className="cow-result">
+                      {item.cows} Cows
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+
+          <button className="new-game" onClick={newGame}>
+            ↻ NEW GAME
+          </button>
+        </section>
+
+        <footer>
+          MADE FOR THE CURIOUS <span>•</span> THINK. GUESS. DECODE.
+        </footer>
+      </main>
+    </div>
+  );
 }
 
-export default App
+export default App;
